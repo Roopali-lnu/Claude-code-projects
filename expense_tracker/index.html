@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        <span>Expense Tracker</span>
+      </div>
+      <button class="btn btn-primary" id="btn-add-expense">+ Add Expense</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="expenses">Expenses</button>
+    <button class="tab" data-tab="summary">Summary</button>
+  </nav>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Expenses Tab -->
+    <section id="tab-expenses" class="tab-panel">
+      <div class="filters card">
+        <label class="filter-group">
+          <span>Month</span>
+          <input type="month" id="filter-month" />
+        </label>
+        <label class="filter-group">
+          <span>Category</span>
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Housing</option>
+            <option>Entertainment</option>
+            <option>Healthcare</option>
+            <option>Shopping</option>
+            <option>Utilities</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost" id="btn-clear-filters">Clear Filters</button>
+      </div>
+
+      <div class="card table-card">
+        <table id="expense-table">
+          <thead>
+            <tr>
+              <th data-sort="date">Date <span class="sort-icon">↕</span></th>
+              <th data-sort="category">Category <span class="sort-icon">↕</span></th>
+              <th data-sort="amount" class="text-right">Amount <span class="sort-icon">↕</span></th>
+              <th>Description</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expense-tbody"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state hidden">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
+            <path d="M9 14l2 2 4-4"/>
+            <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <p>No expenses found. Add your first one!</p>
+        </div>
+      </div>
+
+      <div id="table-footer" class="table-footer hidden">
+        <span id="expense-count"></span>
+        <span id="expense-total" class="total-amount"></span>
+      </div>
+    </section>
+
+    <!-- Summary Tab -->
+    <section id="tab-summary" class="tab-panel hidden">
+      <div class="summary-controls card">
+        <label class="filter-group">
+          <span>Month</span>
+          <input type="month" id="summary-month" />
+        </label>
+      </div>
+
+      <div class="stat-cards">
+        <div class="stat-card card">
+          <div class="stat-label">Total Spent</div>
+          <div class="stat-value" id="stat-total">$0.00</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-label">Transactions</div>
+          <div class="stat-value" id="stat-count">0</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-label">Average</div>
+          <div class="stat-value" id="stat-avg">$0.00</div>
+        </div>
+        <div class="stat-card card">
+          <div class="stat-label">Top Category</div>
+          <div class="stat-value" id="stat-top">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Spending by Category</h2>
+        <div id="category-chart" class="category-chart"></div>
+        <div id="summary-empty" class="empty-state hidden">
+          <p>No expenses for this month.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add/Edit Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Expense</h2>
+        <button class="modal-close" id="btn-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="expense-form" novalidate>
+        <div class="form-row two-col">
+          <label class="form-group">
+            <span>Date <span class="required">*</span></span>
+            <input type="date" id="form-date" required />
+            <span class="field-error" id="err-date"></span>
+          </label>
+          <label class="form-group">
+            <span>Amount (₹) <span class="required">*</span></span>
+            <input type="number" id="form-amount" min="0.01" step="0.01" placeholder="0.00" required />
+            <span class="field-error" id="err-amount"></span>
+          </label>
+        </div>
+        <label class="form-group">
+          <span>Category <span class="required">*</span></span>
+          <select id="form-category" required>
+            <option value="">Select a category…</option>
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Housing</option>
+            <option>Entertainment</option>
+            <option>Healthcare</option>
+            <option>Shopping</option>
+            <option>Utilities</option>
+            <option>Other</option>
+          </select>
+          <span class="field-error" id="err-category"></span>
+        </label>
+        <label class="form-group">
+          <span>Description</span>
+          <input type="text" id="form-description" placeholder="What was this for?" maxlength="100" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-modal-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirm toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
